@@ -1,48 +1,236 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="utf-8">
+<head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Заголовок страницы</title>
-    <link rel="stylesheet" href="./styles/style.css">
+    <title>Пиксельная Рисовалка</title>
+    <style>
+        :root {
+            --cell-size: 7px;
+            --cols: 144;
+            --rows: 72;
+            --bg-color: #ccc;
+        }
 
-    <meta property="og:title" content="Заголовок страницы в OG">
-    <meta property="og:description" content="Описание страницы в OG">
-    <meta property="og:image" content="https://example.com/image.jpg">
-    <meta property="og:url" content="https://example.com/">
-  </head>
-  <body>
-    <header>
-      <h1>Личный сайт</h1>
-      <p>Который сделан на основе готового шаблона</p>
-      <nav>
-        <ul>
-          <li><a href="index.html">Эта страница</a></li>
-          <li><a href="catalog.html">Другая страница</a></li>
-        </ul>
-      </nav>
-    </header>
-    <main>
-      <article>
-        <section>
-          <h2>Первая секция</h2>
-          <p>Она обо мне</p>
-          <img src="images/image.png" alt="Человек и пароход">
-          <p>Но может быть и о семантике, я пока не решил.</p>
-        </section>
-        <section>
-          <h2>Вторая секция</h2>
-          <p>Она тоже обо мне</p>
-        </section>
-        <section>
-          <h2>И третья</h2>
-          <p>Вы уже должны были начать догадываться.</p>
-        </section>
-      </article>
-    </main>
-    <footer>
-      <p>Сюда бы я вписал информацию об авторе и ссылки на другие сайты</p>
-    </footer>
-    <!-- сюда можно подключить jquery <script src="scripts/app.js" defer></script> -->
-  </body>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #343a40;
+            font-family: system-ui, sans-serif;
+            user-select: none;
+            color: #fff;
+        }
+
+        .panel {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            background: #212529;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .tools-group {
+            display: flex;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        input[type="color"] {
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            cursor: pointer;
+            background: none;
+        }
+
+        button {
+            padding: 6px 12px;
+            font-size: 14px;
+            border: 1px solid #495057;
+            border-radius: 4px;
+            background-color: #343a40;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #495057;
+        }
+
+        button.active {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+
+        button#clear {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+        button#clear:hover {
+            background-color: #bb2d3b;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(var(--cols), var(--cell-size));
+            grid-template-rows: repeat(var(--rows), var(--cell-size));
+            background-color: var(--bg-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            touch-action: none; /* Предотвращает скролл на мобильных */
+        }
+
+        .cell {
+            background-color: var(--bg-color);
+            box-shadow: inset 0 0 1px rgba(255,255,255,0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="panel">
+        <label>
+            Цвет
+            <input type="color" id="color-picker" value="#000000">
+        </label>
+        
+        <div class="tools-group">
+            <button id="tool-brush" class="active">Кисть</button>
+            <button id="tool-eraser">Ластик</button>
+            <button id="tool-bucket">Заливка</button>
+        </div>
+
+        <button id="clear">Очистить поле</button>
+    </div>
+
+    <div class="grid-container" id="grid"></div>
+
+    <script>
+        const grid = document.getElementById('grid');
+        const colorPicker = document.getElementById('color-picker');
+        const clearBtn = document.getElementById('clear');
+        
+        const COLS = 144;
+        const ROWS = 72;
+        const TOTAL_CELLS = COLS * ROWS;
+
+        let isDrawing = false;
+        let currentTool = 'brush'; // brush, eraser, bucket
+
+        // Быстрый доступ к кнопкам инструментов
+        const tools = {
+            brush: document.getElementById('tool-brush'),
+            eraser: document.getElementById('tool-eraser'),
+            bucket: document.getElementById('tool-bucket')
+        };
+
+        // 1. Оптимизированная генерация сетки (через DocumentFragment)
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.index = i; // Сохраняем индекс для алгоритма заливки
+            fragment.appendChild(cell);
+        }
+        grid.appendChild(fragment);
+
+        // Массив всех клеток для быстрой выборки по индексу
+        const cellsArray = Array.from(grid.children);
+
+        // 2. Логика переключения инструментов
+        Object.keys(tools).forEach(toolName => {
+            tools[toolName].addEventListener('click', () => {
+                Object.values(tools).forEach(btn => btn.classList.remove('active'));
+                tools[toolName].classList.add('active');
+                currentTool = toolName;
+            });
+        });
+
+        // 3. Алгоритм быстрой заливки (Flood Fill)
+        function floodFill(startIndex, targetColor, replacementColor) {
+            if (targetColor === replacementColor) return;
+
+            const queue = [startIndex];
+            const visited = new Set();
+
+            while (queue.length > 0) {
+                const curr = queue.shift();
+                if (visited.has(curr)) continue;
+                visited.add(curr);
+
+                const cell = cellsArray[curr];
+                const currColor = cell.style.backgroundColor || 'rgba(0, 0, 0, 0)';
+
+                if (currColor === targetColor) {
+                    cell.style.backgroundColor = replacementColor;
+
+                    const x = curr % COLS;
+                    const y = Math.floor(curr / COLS);
+
+                    // Проверяем 4 соседние стороны
+                    if (x > 0) queue.push(curr - 1);         // Влево
+                    if (x < COLS - 1) queue.push(curr + 1);  // Вправо
+                    if (y > 0) queue.push(curr - COLS);      // Вверх
+                    if (y < ROWS - 1) queue.push(curr + COLS); // Вниз
+                }
+            }
+        }
+
+        // 4. Оптимизированное рисование (Делегирование событий на контейнер grid)
+        function draw(target) {
+            if (!target.classList.contains('cell')) return;
+
+            if (currentTool === 'brush') {
+                target.style.backgroundColor = colorPicker.value;
+            } else if (currentTool === 'eraser') {
+                target.style.backgroundColor = '';
+            }
+        }
+
+        grid.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return; // Только ЛКМ
+            
+            if (currentTool === 'bucket') {
+                const index = parseInt(e.target.dataset.index);
+                if (!isNaN(index)) {
+                    const targetColor = e.target.style.backgroundColor || 'rgba(0, 0, 0, 0)';
+                    floodFill(index, targetColor, colorPicker.value);
+                }
+            } else {
+                isDrawing = true;
+                draw(e.target);
+            }
+        });
+
+        grid.addEventListener('mouseover', (e) => {
+            if (isDrawing) draw(e.target);
+        });
+
+        window.addEventListener('mouseup', () => isDrawing = false);
+        grid.addEventListener('dragstart', (e) => e.preventDefault());
+
+        // 5. Очистка поля
+        clearBtn.addEventListener('click', () => {
+            cellsArray.forEach(cell => cell.style.backgroundColor = '');
+        });
+    </script>
+</body>
 </html>
