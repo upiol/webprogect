@@ -11,7 +11,6 @@
   <!-- ===== Шапка и навигация ===== -->
   <header class="header" id="top">
     <div class="container header__inner">
-      <a href="#top" class="logo">Net<span>Transfer</span></a>
       <nav class="nav">
         <a href="#model">Клиент-сервер</a>
         <a href="#network">Сеть и адреса</a>
@@ -83,17 +82,17 @@
           Чтобы запрос дошёл до сервера, каждому устройству в сети нужен
           уникальный <b>IP-адрес</b>. Поскольку запоминать цифры неудобно,
           существует система доменных имён <b>DNS</b> — она «превращает»
-          понятное имя сайта (например, school.ru) в IP-адрес.
+          понятное имя сайта (например, google.com) в IP-адрес.
         </p>
 
         <div class="figure-row figure-row--equal">
           <figure class="figure">
-            <img src="images/ip_передача_данных.png" alt="Передача данных по IP-адресу">
-            <figcaption>Передача данных через IP-адреса</figcaption>
-          </figure>
-          <figure class="figure">
             <img src="images/dns_запрос.png" alt="DNS-запрос: доменное имя превращается в IP">
             <figcaption>Запрос к DNS-серверу</figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="images/ip_передача_данных.png" alt="Передача данных по IP-адресу">
+            <figcaption>Передача данных через IP-адреса</figcaption>
           </figure>
         </div>
 
@@ -132,7 +131,6 @@
         <ul class="facts">
           <li><b>TCP</b> — надёжный: гарантирует доставку и порядок пакетов (сайты, почта, файлы).</li>
           <li><b>UDP</b> — быстрый, но без гарантий (видеозвонки, онлайн-игры, стриминг).</li>
-          <li>Номер пакета — как номер страницы: без него сборка была бы невозможна.</li>
         </ul>
 
       </div>
@@ -155,16 +153,9 @@
           <figcaption>Обмен данными по HTTP: запрос → ответ</figcaption>
         </div>
 
-        <div class="figure">
+        <div class="figure figure--small">
           <img src="images/HTTPS_обмен_ключами.png" alt="Обмен ключами при установке HTTPS-соединения">
           <figcaption>Обмен ключами для шифрования (HTTPS)</figcaption>
-        </div>
-
-        <div class="figure-row">
-          <figure class="figure">
-            <img src="images/обмен_ключами.png" alt="Обмен ключами шифрования">
-            <figcaption>Обмен ключами шифрования</figcaption>
-          </figure>
         </div>
 
         <ul class="facts">
@@ -228,7 +219,6 @@
 
   <footer class="footer">
     <div class="container">
-      <p>Проект по информатике · Тема: «Передача данных между клиентом и сервером» · 2026</p>
     </div>
   </footer>
 
